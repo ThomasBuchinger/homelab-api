@@ -80,7 +80,7 @@ func syncOidcClient(cfg MatrixHelperConfig) {
 
 	metricCheckTimestamp.SetToCurrentTime()
 	if !changed {
-		logger.Infof("OK: No action needed")
+		logger.Infof("OK: OIDC ClientSecret in sync. No action needed")
 		return
 	}
 
