@@ -43,13 +43,14 @@ var apps = []AppConfig{
 		Path:    "$.upstream_oauth2.providers[0].client_secret",
 		Restart: DeploymentRef{Namespace: "matrix", Name: "matrix-matrix-authentication-service"},
 	},
-	{
-		Name:    "immich",
-		Source:  SecretRef{Namespace: "keycloak", Name: "keycloak-client-secret-client-immich", Key: "CLIENT_SECRET"},
-		Target:  SecretRef{Namespace: "immich", Name: "immich-app-config", Key: "immich-config.yaml"},
-		Path:    "$.oauth.clientSecret",
-		Restart: DeploymentRef{Namespace: "immich", Name: "immich-server"},
-	},
+	// Remove immich, because we might not need it, if we switch to helm chart
+	// {
+	// 	Name:    "immich",
+	// 	Source:  SecretRef{Namespace: "keycloak", Name: "keycloak-client-secret-client-immich", Key: "CLIENT_SECRET"},
+	// 	Target:  SecretRef{Namespace: "immich", Name: "immich-app-config", Key: "immich-config.yaml"},
+	// 	Path:    "$.oauth.clientSecret",
+	// 	Restart: DeploymentRef{Namespace: "immich", Name: "immich-server"},
+	// },
 }
 
 func SyncLoop(ctx context.Context, logger *zap.SugaredLogger) {
