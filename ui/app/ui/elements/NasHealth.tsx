@@ -20,9 +20,9 @@ export default function NasHealth() {
   if (error) {
     return FallbackCardError(NAME, API_URL, error)
   }
-  type nasDisk = { display_name: string, smart_ok: boolean, btrfs_error: boolean, capacity_total: Number, capacity_free: Number }
-  const inTB = (x: any) => { return (Number(x) / 1000000000000).toFixed(2) }
-  const inGB = (x: any) => { return (Number(x) / 1000000000).toFixed(2) }
+  type nasDisk = { display_name: string, smart_ok: boolean, btrfs_error: boolean, capacity_total: number, capacity_free: number }
+  const inTB = (x: unknown) => { return (Number(x) / 1000000000000).toFixed(2) }
+  const inGB = (x: unknown) => { return (Number(x) / 1000000000).toFixed(2) }
   const sortfunc = (a: nasDisk, b: nasDisk) => { return a.display_name > b.display_name ? 1 : -1 }
   const percent = (Number(data.disk_free) / Number(data.disk_total) * 100).toFixed(1)
 
@@ -55,12 +55,12 @@ export default function NasHealth() {
 
 
 export function NasBackupStatus({ backup, integrity }: { backup: string, integrity: string }) {
-  return <Stack justifyContent={"space-between"} direction={"row"}>
+  return <Stack direction={"row"} sx={{ justifyContent: "space-between" }}>
     <Typography component={"span"} variant="overline" align="left">Backup:
 
     </Typography>
     <ComponentCheckmarkStatus status={backup} />
-    <Typography component={"span"} variant="overline" align="right" marginLeft={"10px"}>
+    <Typography component={"span"} variant="overline" align="right" sx={{ marginLeft: "10px" }}>
       Integrity:
     </Typography>
     <ComponentCheckmarkStatus status={integrity} />
@@ -69,9 +69,9 @@ export function NasBackupStatus({ backup, integrity }: { backup: string, integri
 
 
 export function NasBackupSize({ added_gb, total_tb }: { added_gb: string, total_tb: string }) {
-  return <Stack justifyContent={"space-between"} direction={"row"}>
+  return <Stack direction={"row"} sx={{ justifyContent: "space-between" }}>
     <Typography component={"span"} variant="overline" align="left">Size:</Typography>
-    <Typography component={"span"} variant="overline" align="right" marginLeft={"10px"}>
+    <Typography component={"span"} variant="overline" align="right" sx={{ marginLeft: "10px" }}>
       {total_tb} TB (+{added_gb} GB)
     </Typography>
   </Stack>

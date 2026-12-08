@@ -7,7 +7,7 @@ RUN npm ci
 ADD ./ui/public ./public
 ADD ./ui/app ./app
 ADD ./ui/tests ./tests
-ADD ./ui/.eslintrc.json ./ui/next.config.js ./ui/tsconfig.json ./ui/jest.config.js ./
+ADD ./ui/eslint.config.mjs ./ui/next.config.js ./ui/tsconfig.json ./ui/jest.config.js ./
 ADD ./README.md ./
 RUN npm run test
 RUN npm run build

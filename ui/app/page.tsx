@@ -10,7 +10,7 @@ import SmarthomeHealth from './ui/elements/SmartHomeHealth'
 
 export default function Home() {
   return (
-    <Grid container spacing={2} justifyContent={"center"}>
+    <Grid container spacing={2} sx={{ justifyContent: "center" }}>
       <Grid size={{ xs: 12 }}>
         <Divider variant='fullWidth' className={styles.code} style={{ marginBottom: "50px" }} > HomeLab Overview</Divider>
       </Grid>
@@ -33,7 +33,7 @@ export default function Home() {
       <Grid size={{ xs: 12 }}>
         <Divider variant='fullWidth' className={styles.code} style={{ marginTop: "50px", marginBottom: "50px" }}> Links</Divider>
       </Grid>
-      <Grid container justifyContent={'space-evenly'} size={{ xs: 10 }}>
+      <Grid container sx={{ justifyContent: "space-evenly" }} size={{ xs: 10 }}>
         <Grid>
           <QuickinkButton name="H3" icon_url="/icons/cockpit.png" url="https://10.0.0.14:9090" />
         </Grid>

@@ -29,17 +29,17 @@ export function ComponentHeader(title: string, image_url: string, api_url: strin
 
 
 export function ComponentContentValue({label, value}: {label: string, value: string}) {
-  return <Stack justifyContent={"space-between"} direction={"row"}>
+  return <Stack direction={"row"} sx={{ justifyContent: "space-between" }}>
     <Typography component={"span"} variant="overline" align="left">{label}:</Typography>
-    <Typography component={"span"} variant="overline" align="right" marginLeft={"10px"}>{value}</Typography>
+    <Typography component={"span"} variant="overline" align="right" sx={{ marginLeft: "10px" }}>{value}</Typography>
   </Stack>
 }
 
 export function ComponentCamera({ label, wifi_rating, fps, ha_status}: { label: string, wifi_rating: string, fps: string, ha_status: number }) {
-  return <Stack justifyContent={"space-between"} direction={"row"}>
+  return <Stack direction={"row"} sx={{ justifyContent: "space-between" }}>
     <VideocamOutlined />
-    <Typography component={"span"} variant="overline" align="left" marginLeft={"10px"}>{label}</Typography>
-    <Typography component={"span"} variant="overline" align="right" marginLeft={"10px"}>
+    <Typography component={"span"} variant="overline" align="left" sx={{ marginLeft: "10px" }}>{label}</Typography>
+    <Typography component={"span"} variant="overline" align="right" sx={{ marginLeft: "10px" }}>
       <Typography component={"span"} variant="overline" align="right" sx={{ verticalAlign: "top" }}>{fps} FPS  </Typography>
       <img src={"/icons/wifi_" + wifi_rating + ".svg"} alt={"strength: " + wifi_rating} width={24} ></img>
       <ComponentHomeAssistantStatus ha_status={ha_status} />
@@ -47,10 +47,10 @@ export function ComponentCamera({ label, wifi_rating, fps, ha_status}: { label: 
   </Stack>
 }
 export function ComponentDoorbell({ label, wifi_rating, ha_status}: { label: string, wifi_rating: string, ha_status: number}) {
-  return <Stack justifyContent={"space-between"} direction={"row"}>
+  return <Stack direction={"row"} sx={{ justifyContent: "space-between" }}>
     <DoorbellOutlined />
     <Typography component={"span"} variant="overline" align="left">{label}</Typography>
-    <Typography component={"span"} variant="overline" align="right" marginLeft={"10px"}>
+    <Typography component={"span"} variant="overline" align="right" sx={{ marginLeft: "10px" }}>
       <img src={"/icons/wifi_" + wifi_rating + ".svg"} alt={"strength: " + wifi_rating} width={24} ></img>
       <ComponentHomeAssistantStatus ha_status={ha_status}/>
     </Typography>

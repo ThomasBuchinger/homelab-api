@@ -1,5 +1,6 @@
 "use client"
 import { Button, Card, CardActionArea, CardActions, CardContent, Stack, Typography } from "@mui/material";
+import type { MouseEvent } from "react";
 import useSWR from "swr";
 import { FallbackCardError, FallbackCardLoading } from "./FallbackCards";
 import { ComponentContentValue, ComponentHeader } from "../parts/Component";
@@ -26,16 +27,17 @@ export default function SyncthingHealth() {
   const sortfunc = (a: syncthingObject, b: syncthingObject) => { return a.display_name < b.display_name ? 1 : -1}
 
 
-  const handleRestart = async (e: any) => {
+  const handleRestart = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
 
     try {
       const res = await axios.delete("/api/private/bff/syncthing/restart")
       console.log(res.data);
       toast.success("Restarted")
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
-      toast.error(format("Failed to Restart Syncthing Pod: %s / %s", err.response.data.status || "CALL_FAILED", err.response.data.reason || "") )
+      const axiosError = err as AxiosError<{ status?: string; reason?: string }>;
+      toast.error(format("Failed to Restart Syncthing Pod: %s / %s", axiosError.response?.data?.status || "CALL_FAILED", axiosError.response?.data?.reason || "") )
     }
   };
 

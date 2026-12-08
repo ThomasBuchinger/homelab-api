@@ -20,7 +20,7 @@ export function FallbackCardLoading(title: string) {
 }
 
 
-export function FallbackCardError(title: string, api_url: string, error: any) {
+export function FallbackCardError(title: string, api_url: string, error: unknown) {
   return <Card>
     <CardHeader
       avatar={<Avatar sx={{bgcolor: "red"}}>E</Avatar>}

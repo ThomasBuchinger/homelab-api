@@ -31,7 +31,7 @@ export default function TitleBar() {
             BUC LAB Homepage
           </Typography>
 
-          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }} alignItems={"center"}>
+          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, alignItems: "center" }}>
             <Button href='/emojis' sx={{ my: 2, color: 'white', display: 'block' }} >Emojis</Button>
           </Box>
 

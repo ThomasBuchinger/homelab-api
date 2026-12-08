@@ -21,7 +21,7 @@ export default function TvHealth() {
     return FallbackCardError(NAME, API_URL, error)
   }
 
-  var jellyfin_media = parseInt(data.jellyfin_movies, 10) + parseInt(data.jellyfin_shows, 10);
+  const jellyfin_media = parseInt(data.jellyfin_movies, 10) + parseInt(data.jellyfin_shows, 10);
   
   return (
     <Card>
