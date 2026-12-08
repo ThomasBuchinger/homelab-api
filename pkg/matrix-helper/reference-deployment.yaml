@@ -12,12 +12,6 @@ metadata:
   name: matrix-helper-access-matrix-resources
 rules:
 - apiGroups: [""]
-  resources: ["secrets"]
-  verbs: ["get", "update"]
-- apiGroups: ["apps"]
-  resources: ["deployments"]
-  verbs: ["get", "patch"]
-- apiGroups: [""]
   resources: ["pods"]
   verbs: ["get", "list"]
 - apiGroups: [""]
@@ -36,31 +30,6 @@ subjects:
 roleRef:
   kind: Role
   name: matrix-helper-access-matrix-resources
-  apiGroup: rbac.authorization.k8s.io
-
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata:
-  name: matrix-helper-read-keycloak-secret
-rules:
-- apiGroups: [""]
-  resources: ["secrets"]
-  resourceNames: ["keycloak-client-secret-client-matrix"]
-  verbs: ["get"]
-
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata:
-  name: matrix-helper-read-keycloak-secret-crb
-subjects:
-- kind: ServiceAccount
-  name: matrix-config
-  namespace: matrix
-roleRef:
-  kind: ClusterRole
-  name: matrix-helper-read-keycloak-secret
   apiGroup: rbac.authorization.k8s.io
 
 ---
@@ -90,12 +59,6 @@ spec:
         - name: http
           containerPort: 8080
         env:
-        - name: MATRIX_HELPER_CLIENTSECRET_NAMESPACE
-          value: "keycloak"
-        - name: MATRIX_HELPER_CLIENTSECRET_NAME
-          value: "keycloak-client-secret-client-matrix"
-        - name: MATRIX_HELPER_CLIENTSECRET_KEY
-          value: "CLIENT_SECRET"
         - name: MATRIX_HELPER_BOT_USERNAME
           valueFrom:
             secretKeyRef:
