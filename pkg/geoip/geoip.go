@@ -2,11 +2,11 @@ package geoip
 
 import (
 	"log"
-	"net"
+	"net/netip"
 	"os"
 	"path"
 
-	geoip "github.com/oschwald/geoip2-golang"
+	geoip "github.com/oschwald/geoip2-golang/v2"
 	"github.com/thomasbuchinger/homelab-api/pkg/common"
 	"go.uber.org/zap"
 )
@@ -23,26 +23,41 @@ type GeoipLookup struct {
 }
 
 func LookupIP(ip string) (GeoipLookup, error) {
-	clodeFunc, err := openGeoipDatabase()
-	defer clodeFunc()
+	closeFunc, err := openGeoipDatabase()
 	if err != nil {
 		geoipLogger.Error("Cannot open GeoIP Database: ")
 		return GeoipLookup{ip: ip, Country: "--", CityName: "--", Latitude: 0, Longitude: 0}, err
 	}
+	defer closeFunc()
 
-	// If you are using strings that may be invalid, check that ip is not nil
-	ip_addr := net.ParseIP(ip)
+	// v2 requires a netip.Addr; ParseAddr errors on invalid input
+	ip_addr, err := netip.ParseAddr(ip)
+	if err != nil {
+		log.Printf("Error parsing IP: %v\n", err)
+		return GeoipLookup{ip: ip, Country: "--", CityName: "--", Latitude: 0, Longitude: 0}, err
+	}
+	ip_addr = ip_addr.Unmap()
+
 	record, err := database.City(ip_addr)
 	if err != nil {
 		log.Printf("Error parsing IP: %v\n", err)
 		return GeoipLookup{ip: ip, Country: "--", CityName: "--", Latitude: 0, Longitude: 0}, err
 	}
+
+	var latitude, longitude float64
+	if record.Location.Latitude != nil {
+		latitude = *record.Location.Latitude
+	}
+	if record.Location.Longitude != nil {
+		longitude = *record.Location.Longitude
+	}
+
 	ret := GeoipLookup{
 		ip:        ip,
-		Country:   record.Country.IsoCode,
-		CityName:  record.City.Names["en"],
-		Latitude:  record.Location.Latitude,
-		Longitude: record.Location.Longitude,
+		Country:   record.Country.ISOCode,
+		CityName:  record.City.Names.English,
+		Latitude:  latitude,
+		Longitude: longitude,
 	}
 
 	geoipLogger.Debugf("Geoip: lookup '%s' | %v - %v - %v/%v\n", ip, ret.Country, ret.CityName, ret.Latitude, ret.Longitude)
@@ -54,7 +69,6 @@ func LookupCountryCode(ip string) (string, error) {
 	ret, err := LookupIP(ip)
 	return ret.Country, err
 }
-
 
 func openGeoipDatabase() (func() error, error) {
 	geoipLogger = common.GetServerConfig().RootLogger.Named("GeoIP")
