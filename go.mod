@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/gin-contrib/requestid v1.0.11
-	github.com/gin-contrib/zap v1.1.11
+	github.com/gin-contrib/zap v1.1.12
 	github.com/gin-gonic/contrib v0.0.0-20260101091603-d12f07a9136b
 	github.com/gin-gonic/gin v1.12.0
 	github.com/goccy/go-yaml v1.19.2
