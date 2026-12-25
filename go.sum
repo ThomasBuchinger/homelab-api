@@ -44,6 +44,8 @@ github.com/gin-contrib/zap v1.1.12 h1:mVGhJy+v6c7Mixpek8nktueRJ+SUmn3QlSi36yMWH3
 github.com/gin-contrib/zap v1.1.12/go.mod h1:r0xPluMCxqZJhreXDe2zEcLEgE8iWbTE0xL5kE7gryM=
 github.com/gin-gonic/contrib v0.0.0-20260101091603-d12f07a9136b h1:bB9iNoDhFROcjyVhpplzXcrZjQDlPMRW48cQa+IoFtU=
 github.com/gin-gonic/contrib v0.0.0-20260101091603-d12f07a9136b/go.mod h1:iqneQ2Df3omzIVTkIfn7c1acsVnMGiSLn4XF5Blh3Yg=
+github.com/gin-gonic/contrib v0.0.0-20261225033022-e926200da305 h1:jEWcMojG3oBHxguky6blh986fCLQKAzi/0Cg3lrLAVw=
+github.com/gin-gonic/contrib v0.0.0-20261225033022-e926200da305/go.mod h1:Fwx8yaxE0PJy5IyB0BnmviUPjCaky7iEvsyzrJwMT5M=
 github.com/gin-gonic/gin v1.12.0 h1:b3YAbrZtnf8N//yjKeU2+MQsh2mY5htkZidOM7O0wG8=
 github.com/gin-gonic/gin v1.12.0/go.mod h1:VxccKfsSllpKshkBWgVgRniFFAzFb9csfngsqANjnLc=
 github.com/go-logr/logr v1.4.3 h1:CjnDlHq8ikf6E492q6eKboGOC0T8CDaOvkHCIg8idEI=
