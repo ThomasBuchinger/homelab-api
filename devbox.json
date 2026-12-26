@@ -1,6 +1,6 @@
 {
   "packages": [
-    "nodejs@26.15.0",
+    "nodejs@26.15.1",
     "go@1.27.5",
     "delve@1.27.2",
     "opencode@2.5.1"
