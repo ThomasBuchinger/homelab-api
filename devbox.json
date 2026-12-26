@@ -3,7 +3,7 @@
     "nodejs@26.15.1",
     "go@1.27.5",
     "delve@1.27.2",
-    "opencode@2.5.1"
+    "opencode@2.6.7"
   ],
   "env": {
     "CGO_ENABLED": "0"
