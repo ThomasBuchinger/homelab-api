@@ -47,8 +47,14 @@ func LoadState(path string) ([]StateEntry, error) {
 // SaveState writes all entries; entries older than 30 days are implicitly
 // dropped.
 func SaveState(path string, entries []StateEntry) error {
+	return saveState(path, entries, time.Now())
+}
+
+// saveState is SaveState with an injectable reference time, so tests can use
+// absolute timestamps instead of depending on the wall clock.
+func saveState(path string, entries []StateEntry, now time.Time) error {
 	kept := make([]StateEntry, 0, len(entries))
-	cutoff := time.Now().Add(-stateRetention)
+	cutoff := now.Add(-stateRetention)
 	for _, e := range entries {
 		if t, err := time.Parse(time.RFC3339, e.PubDate); err == nil && t.Before(cutoff) {
 			continue

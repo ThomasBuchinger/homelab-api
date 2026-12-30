@@ -7,6 +7,10 @@ import (
 	"time"
 )
 
+// testNow is the fixed reference time for the state tests. All timestamps in
+// the tests are absolute, so they never depend on the wall clock.
+var testNow = time.Date(2026, 12, 30, 0, 0, 0, 0, time.UTC)
+
 func Test_SaveLoadState_RoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "cve-state.yaml")
 
@@ -32,7 +36,7 @@ func Test_SaveLoadState_RoundTrip(t *testing.T) {
 		},
 	}
 
-	if err := SaveState(path, entries); err != nil {
+	if err := saveState(path, entries, testNow); err != nil {
 		t.Fatalf("SaveState() returned error: %v", err)
 	}
 	loaded, err := LoadState(path)
@@ -53,14 +57,14 @@ func Test_SaveLoadState_RoundTrip(t *testing.T) {
 func Test_SaveState_PrunesEntriesOlderThan30Days(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "cve-state.yaml")
 
-	recent := time.Now().Add(-29 * 24 * time.Hour).Format(time.RFC3339)
-	old := time.Now().Add(-31 * 24 * time.Hour).Format(time.RFC3339)
-
+	// Absolute timestamps relative to testNow (2026-12-30): 29 days and
+	// 31 days in the past, straddling the 30-day retention cutoff
+	// (2026-11-30T00:00:00Z).
 	entries := []StateEntry{
-		{PubDate: recent, Id: "recent", Title: "recent", Vendor: "Azure", Product: "AKS"},
-		{PubDate: old, Id: "old", Title: "old", Vendor: "Azure", Product: "ACR"},
+		{PubDate: "2026-12-01T00:00:00Z", Id: "recent", Title: "recent", Vendor: "Azure", Product: "AKS"},
+		{PubDate: "2026-11-29T00:00:00Z", Id: "old", Title: "old", Vendor: "Azure", Product: "ACR"},
 	}
-	if err := SaveState(path, entries); err != nil {
+	if err := saveState(path, entries, testNow); err != nil {
 		t.Fatalf("SaveState() returned error: %v", err)
 	}
 	loaded, err := LoadState(path)
@@ -90,7 +94,7 @@ func Test_SaveState_RevisionUpdateSurvives(t *testing.T) {
 			Product: "AKS",
 		},
 	}
-	if err := SaveState(path, entries); err != nil {
+	if err := saveState(path, entries, testNow); err != nil {
 		t.Fatalf("SaveState() returned error: %v", err)
 	}
 
@@ -103,7 +107,7 @@ func Test_SaveState_RevisionUpdateSurvives(t *testing.T) {
 	loaded[0].Text = "<p>Revidierter Text</p>"
 	loaded[0].PubDate = "2026-12-09T14:30:00Z"
 
-	if err := SaveState(path, loaded); err != nil {
+	if err := saveState(path, loaded, testNow); err != nil {
 		t.Fatalf("SaveState() after revision returned error: %v", err)
 	}
 	reloaded, err := LoadState(path)
