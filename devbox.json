@@ -6,7 +6,8 @@
     "opencode@2.6.7"
   ],
   "env": {
-    "CGO_ENABLED": "0"
+    "CGO_ENABLED": "0",
+    "LLM_API_KEY": "aaa"
   },
   "shell": {
     "init_hook": [

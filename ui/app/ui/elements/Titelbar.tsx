@@ -33,6 +33,7 @@ export default function TitleBar() {
 
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, alignItems: "center" }}>
             <Button href='/emojis' sx={{ my: 2, color: 'white', display: 'block' }} >Emojis</Button>
+            <Button href='/cve' sx={{ my: 2, color: 'white', display: 'block' }} >CVEs</Button>
           </Box>
 
           {/* <Box>

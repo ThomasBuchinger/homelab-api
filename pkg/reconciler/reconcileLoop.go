@@ -1,9 +1,11 @@
 package reconciler
 
 import (
+	"context"
 	"time"
 
 	"github.com/thomasbuchinger/homelab-api/pkg/common"
+	"github.com/thomasbuchinger/homelab-api/pkg/cve"
 	"github.com/thomasbuchinger/homelab-api/pkg/metricscraper"
 	"go.uber.org/zap"
 )
@@ -18,6 +20,14 @@ var PaperlessMetrics *metricscraper.MetricsReconciler
 var FrigateMetrics *metricscraper.MetricsReconciler
 var OpenwrtMetrics *metricscraper.MetricsReconciler
 var HomeassistantMetrics *metricscraper.MetricsReconciler
+
+// CveReconciler classifies CERT.at warnings against the curated vendor
+// configuration on a 4-hour cadence inside the loop.
+var CveReconciler *cve.Reconciler
+
+// cveReconcileEveryLoops is the 4-hour cadence: the loop sleeps 5 minutes
+// between iterations, so 48 iterations make 4 hours.
+const cveReconcileEveryLoops = 48
 
 func ReconcileLoop() {
 	sleeptime, _ := time.ParseDuration("5m")
@@ -95,6 +105,16 @@ func ReconcileLoop() {
 	// HomeassistantMetrics.AddMetric("uptime", metricscraper.Metric{Name: "node_boot_time_seconds"})
 	HomeassistantMetrics.AddMetric("entity_available", metricscraper.Metric{Name: "homeassistant_entity_available", GroupBy: "entity"})
 
+	// CVE warning feed: configuration is validated at startup (exactly one
+	// feed source) and fails loudly on misconfiguration.
+	cveConfig, err := cve.LoadFeedConfig("./config/cve-sources.yaml")
+	if err != nil {
+		conf.RootLogger.Errorw("CVE feed configuration is invalid", "error", err)
+		panic(err)
+	}
+	CveReconciler = cve.NewReconciler(cveConfig, "cve-state.yaml", conf.RootLogger.Named("CVE"))
+
+	loopCount := 0
 	for {
 		conf.RootLogger.Logln(zap.DebugLevel, "Running Reconcilers...")
 
@@ -108,6 +128,14 @@ func ReconcileLoop() {
 		OpenwrtMetrics.Reconcile()
 		FrigateMetrics.Reconcile()
 		HomeassistantMetrics.Reconcile()
+
+		// The loop sleeps 5 minutes between iterations; 48 iterations are
+		// one 4-hour cadence for the CVE feed. The counter starts at zero,
+		// so the first cycle runs immediately at startup.
+		if loopCount%cveReconcileEveryLoops == 0 {
+			CveReconciler.Reconcile(context.Background())
+		}
+		loopCount++
 
 		time.Sleep(sleeptime)
 	}

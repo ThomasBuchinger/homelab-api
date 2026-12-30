@@ -40,6 +40,7 @@ ENV GEOIP_DATABASE=/geoip/GeoLite2-City.mmdb
 
 COPY /geoip /geoip
 COPY --from=ui /app/out/ ui/out
+COPY ./config/cve-sources.yaml /app/config/cve-sources.yaml
 COPY --from=api /go/github.com/thomasbuchinger/homelab-api/homelab-api /app
 COPY --from=api /go/github.com/thomasbuchinger/homelab-api/public-api /app
 COPY --from=api /go/github.com/thomasbuchinger/homelab-api/syncthing-helper /app

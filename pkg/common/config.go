@@ -64,6 +64,11 @@ type ConfigFileContent struct {
 		Homeassistant struct {
 			MetricsUrl string
 		}
+		Cve struct {
+			LlmBaseURL string
+			LlmModel   string
+			LlmApiKey  string
+		}
 	}
 	EnvoyAuthConfig struct {
 		AllowedCountries string
@@ -95,6 +100,9 @@ func SetupViperConfig() {
 	viper.SetDefault("homelab.homeassistant.metricsUrl", "http://10.0.0.24:8123/api/prometheus")
 	viper.SetDefault("envoyAuthConfig.allowedCountries", "AT,CH,DE,IT,HR")
 	viper.SetDefault("homelab.unraid.mdstat", "/host/mdstat")
+	viper.SetDefault("homelab.cve.llmBaseUrl", "http://10.0.0.190:32434/v1")
+	viper.SetDefault("homelab.cve.llmModel", "default")
+	viper.SetDefault("homelab.cve.llmApiKey", "aaa")
 
 	viper.BindEnv("bindAddr", "BIND_ADDR")
 	viper.BindEnv("mode", "MODE")
@@ -105,6 +113,7 @@ func SetupViperConfig() {
 	viper.BindEnv("homelab.syncthing.authUser", "SYNCTHING_USER")
 	viper.BindEnv("homelab.syncthing.authPass", "SYNCTHING_PASSWORD", "SYNCTHING_PASS")
 	viper.BindEnv("homelab.unraid.mdstat", "UNRAID_MDSTAT")
+	viper.BindEnv("homelab.cve.llmApiKey", "LLM_API_KEY")
 
 	viper.SetConfigFile("./config/local.yaml")
 	viper.SetConfigType("yaml")

@@ -39,6 +39,7 @@ func SetupBffApiEndpoints(r *gin.Engine) *gin.Engine {
 	r.GET("/api/public/bff/nasv3", handleComponentNasv3)
 	r.GET("/api/public/bff/jellyfin", handleComponentJellyfin)
 	r.GET("/api/public/bff/smarthome", handleComponentSmarthome)
+	r.GET("/api/public/bff/cve", handleComponentCve)
 
 	if syncthingReatartable() {
 		r.DELETE("/api/private/bff/syncthing/restart", handleCommandRestartSyncthing)
@@ -235,6 +236,31 @@ func handleComponentCombinedKubernetes(c *gin.Context) {
 			"pvc_healthy": prodData["num_pvc_bound"].Value,
 			"pvc_total":   prodData["num_pvc_total"].Value,
 		},
+	})
+}
+
+func handleComponentCve(c *gin.Context) {
+	cveReconciler := reconciler.CveReconciler
+	if cveReconciler == nil {
+		c.JSON(http.StatusOK, gin.H{
+			"shown":   []any{},
+			"unknown": []any{},
+			"error":   "cve reconciler is not initialized yet",
+		})
+		return
+	}
+
+	shown, unknown := cveReconciler.GroupedView()
+	errorMsg := ""
+	if err := cveReconciler.CurrentError(); err != nil {
+		// Served verbatim: a failed cycle can carry one reason per entry
+		// (errors.Join, one line each) and the page banner renders them all.
+		errorMsg = err.Error()
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"shown":   shown,
+		"unknown": unknown,
+		"error":   errorMsg,
 	})
 }
 

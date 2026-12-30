@@ -2,13 +2,17 @@
 
 /.devbox
 /devbox.lock
+/config/secret.yaml
+/cve-state.yaml
+
+# binaries
 /homelab-api
+/main
 /public-api
 /syncthing-helper
 /copy-geoip-for-envoy
 /matrix-helper
 /keycloak-helper
-/config/secret.yaml
 
 # dependencies
 node_modules
