@@ -68,6 +68,7 @@ type ConfigFileContent struct {
 			LlmBaseURL string
 			LlmModel   string
 			LlmApiKey  string
+			StateFile  string
 		}
 	}
 	EnvoyAuthConfig struct {
@@ -103,6 +104,7 @@ func SetupViperConfig() {
 	viper.SetDefault("homelab.cve.llmBaseUrl", "http://10.0.0.190:32434/v1")
 	viper.SetDefault("homelab.cve.llmModel", "default")
 	viper.SetDefault("homelab.cve.llmApiKey", "aaa")
+	viper.SetDefault("homelab.cve.stateFile", "cve-state.yaml")
 
 	viper.BindEnv("bindAddr", "BIND_ADDR")
 	viper.BindEnv("mode", "MODE")
@@ -114,6 +116,7 @@ func SetupViperConfig() {
 	viper.BindEnv("homelab.syncthing.authPass", "SYNCTHING_PASSWORD", "SYNCTHING_PASS")
 	viper.BindEnv("homelab.unraid.mdstat", "UNRAID_MDSTAT")
 	viper.BindEnv("homelab.cve.llmApiKey", "LLM_API_KEY")
+	viper.BindEnv("homelab.cve.stateFile", "CVE_STATE_FILE")
 
 	viper.SetConfigFile("./config/local.yaml")
 	viper.SetConfigType("yaml")

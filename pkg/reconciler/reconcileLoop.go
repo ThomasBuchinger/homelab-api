@@ -112,7 +112,7 @@ func ReconcileLoop() {
 		conf.RootLogger.Errorw("CVE feed configuration is invalid", "error", err)
 		panic(err)
 	}
-	CveReconciler = cve.NewReconciler(cveConfig, "cve-state.yaml", conf.RootLogger.Named("CVE"))
+	CveReconciler = cve.NewReconciler(cveConfig, conf.Homelab.Cve.StateFile, conf.RootLogger.Named("CVE"))
 
 	loopCount := 0
 	for {
