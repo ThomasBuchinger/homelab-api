@@ -62,8 +62,9 @@ func NewReconciler(cfg FeedConfig, statePath string, logger *zap.SugaredLogger) 
 	}
 }
 
-// Reconcile runs one full cycle: fetch the feed, parse it, skip entries
-// already in the state, classify new entries, save. A cycle failure is
+// Reconcile runs one full cycle: fetch the feed, keep only entries within
+// the retention window, skip entries already in the state, classify new
+// entries, drop expired entries from memory, save. A cycle failure is
 // recorded in the error variable (served with the page data) and cleared
 // when a subsequent cycle succeeds.
 func (r *Reconciler) Reconcile(ctx context.Context) {
@@ -83,6 +84,12 @@ func (r *Reconciler) Reconcile(ctx context.Context) {
 		r.setErr(err)
 		return
 	}
+
+	// The feed carries years of history; only advisories within the
+	// retention window are ingested, so the old backlog is never
+	// classified (no LLM calls for it) nor served.
+	now := time.Now()
+	feedEntries = freshFeedEntries(feedEntries, now)
 
 	// Determine which entries are new; classification (network calls) runs
 	// outside the lock so the page stays servable during a cycle.
@@ -131,6 +138,11 @@ func (r *Reconciler) Reconcile(ctx context.Context) {
 			Product: c.cls.Product,
 		})
 	}
+	// Entries that aged past the retention window during runtime are
+	// dropped from memory as well, so the served view matches the state
+	// file. Newly classified entries are fresh by construction and
+	// survive.
+	r.entries = dropExpired(r.entries, now)
 	r.mu.Unlock()
 
 	if err := SaveState(r.statePath, r.entries); err != nil {
@@ -242,6 +254,22 @@ func fetchFeed(ctx context.Context, url string) ([]byte, error) {
 		return nil, fmt.Errorf("feed endpoint returned %s", res.Status)
 	}
 	return io.ReadAll(res.Body)
+}
+
+// freshFeedEntries keeps only feed entries whose effective publication date
+// (Published, falling back to Updated — the same value stored as PubDate)
+// lies within the state retention window. The CERT.at feed carries years of
+// history; filtering here keeps the old backlog out of memory, out of the
+// classification, and out of the served view. Entries with unparseable dates
+// are kept: their age cannot be determined.
+func freshFeedEntries(feedEntries []FeedEntry, now time.Time) []FeedEntry {
+	fresh := make([]FeedEntry, 0, len(feedEntries))
+	for _, e := range feedEntries {
+		if withinRetention(firstNonEmpty(e.Published, e.Updated), now) {
+			fresh = append(fresh, e)
+		}
+	}
+	return fresh
 }
 
 func firstNonEmpty(values ...string) string {

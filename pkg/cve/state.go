@@ -9,9 +9,32 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// stateRetention is the window of the state file: entries older than this
-// are implicitly dropped on save.
+// stateRetention is the retention window for advisories: entries older than
+// this are dropped from the in-memory state on every cycle and from the
+// state file on save; feed entries older than the window are never ingested
+// at all.
 const stateRetention = 30 * 24 * time.Hour
+
+// withinRetention reports whether the RFC3339 date lies within the retention
+// window ending at now. Unparseable (including empty) dates are kept: their
+// age cannot be determined.
+func withinRetention(date string, now time.Time) bool {
+	t, err := time.Parse(time.RFC3339, date)
+	return err != nil || !t.Before(now.Add(-stateRetention))
+}
+
+// dropExpired removes entries whose PubDate is older than the retention
+// window, keeping the order of the rest. It is applied to the in-memory
+// state on every cycle and to the state file on save.
+func dropExpired(entries []StateEntry, now time.Time) []StateEntry {
+	kept := make([]StateEntry, 0, len(entries))
+	for _, e := range entries {
+		if withinRetention(e.PubDate, now) {
+			kept = append(kept, e)
+		}
+	}
+	return kept
+}
 
 // StateEntry is one persisted advisory with its raw classification. The
 // state field exists for a future acknowledged lifecycle but nothing
@@ -53,15 +76,7 @@ func SaveState(path string, entries []StateEntry) error {
 // saveState is SaveState with an injectable reference time, so tests can use
 // absolute timestamps instead of depending on the wall clock.
 func saveState(path string, entries []StateEntry, now time.Time) error {
-	kept := make([]StateEntry, 0, len(entries))
-	cutoff := now.Add(-stateRetention)
-	for _, e := range entries {
-		if t, err := time.Parse(time.RFC3339, e.PubDate); err == nil && t.Before(cutoff) {
-			continue
-		}
-		kept = append(kept, e)
-	}
-	data, err := yaml.Marshal(kept)
+	data, err := yaml.Marshal(dropExpired(entries, now))
 	if err != nil {
 		return fmt.Errorf("marshalling state %s: %w", path, err)
 	}

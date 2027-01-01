@@ -80,6 +80,29 @@ func Test_SaveState_PrunesEntriesOlderThan30Days(t *testing.T) {
 	}
 }
 
+func Test_DropExpired_KeepsUnparseableDates(t *testing.T) {
+	// Unparseable (including empty) dates have an undeterminable age and
+	// must survive, mirroring the retention semantics of the state file.
+	entries := []StateEntry{
+		{Id: "recent", PubDate: "2026-12-01T00:00:00Z"},
+		{Id: "old", PubDate: "2026-11-29T00:00:00Z"},
+		{Id: "unparseable", PubDate: "not-a-date"},
+		{Id: "empty", PubDate: ""},
+	}
+
+	kept := dropExpired(entries, testNow)
+
+	if len(kept) != 3 {
+		t.Fatalf("expected 3 entries, got %d: %+v", len(kept), kept)
+	}
+	want := []string{"recent", "unparseable", "empty"}
+	for i, id := range want {
+		if kept[i].Id != id {
+			t.Errorf("entry %d = %q, want %q", i, kept[i].Id, id)
+		}
+	}
+}
+
 func Test_SaveState_RevisionUpdateSurvives(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "cve-state.yaml")
 
